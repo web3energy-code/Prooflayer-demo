@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ProofLayer — Interactive Demo</title>
+<meta name="description" content="ProofLayer Demo — Decentralized contributor reputation system built on Solana."/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0010;--bg2:#110018;--bg3:#1a0025;
+  --pk:#e040fb;--pk2:#ce36e8;--pk3:#f06fff;
+  --pkp:rgba(224,64,251,0.08);--pkb:rgba(224,64,251,0.2);
+  --text:#e8dff0;--muted:#9580a8;--border:rgba(255,255,255,0.07);
+  --card:rgba(17,0,24,0.9);--white:#fff;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.6rem;border-radius:4px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;border:none;transition:all .22s;letter-spacing:.04em;text-transform:uppercase}
+.btn-pk{background:linear-gradient(135deg,var(--pk),var(--pk2));color:#fff;box-shadow:0 4px 20px rgba(224,64,251,0.3)}
+.btn-pk:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(224,64,251,0.45)}
+.btn-gh{background:var(--card);border:1px solid var(--border);color:var(--text)}.btn-gh:hover{border-color:var(--pkb);color:var(--pk3)}
+.btn-out{background:transparent;border:1.5px solid var(--pkb);color:var(--pk3)}.btn-out:hover{background:var(--pkp)}
+.btn-sm{padding:.42rem 1rem;font-size:.75rem}
+.btn-xs{padding:.28rem .7rem;font-size:.68rem}
+.btn-red{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#f87171}.btn-red:hover{background:rgba(239,68,68,0.2)}
+
+/* DEMO BADGE */
+.demo-badge{position:fixed;top:70px;right:1rem;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:.1em;padding:.35rem .9rem;border-radius:20px;z-index:500;box-shadow:0 4px 16px rgba(245,158,11,0.4)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2rem;background:rgba(10,0,16,0.97);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:.6rem;font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.06em;background:linear-gradient(135deg,var(--pk),var(--pk3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer}
+.logo-icon{width:30px;height:30px;flex-shrink:0}
+.nav-r{display:flex;align-items:center;gap:.75rem}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8rem 2rem 5rem;position:relative;overflow:hidden;text-align:center}
+.hg1{position:absolute;width:700px;height:700px;background:radial-gradient(circle,rgba(224,64,251,0.18),transparent 65%);top:-200px;right:-100px;pointer-events:none;animation:hgf 8s ease-in-out infinite}
+.hg2{position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(160,32,196,0.12),transparent 65%);bottom:-100px;left:-100px;pointer-events:none;animation:hgf 10s ease-in-out infinite reverse}
+@keyframes hgf{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-20px)}}
+.hgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(224,64,251,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(224,64,251,0.06) 1px,transparent 1px);background-size:55px 55px}
+.h-in{position:relative;z-index:1;max-width:880px}
+.h-pill{display:inline-flex;align-items:center;gap:.5rem;background:rgba(224,64,251,0.12);border:1px solid var(--pkb);color:var(--pk3);padding:.35rem 1rem;font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:2rem;border-radius:20px}
+.pdot{width:6px;height:6px;background:var(--pk);border-radius:50%;animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.h-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,11vw,8rem);line-height:.88;color:#fff}
+.h-h1 em{display:block;font-style:normal;background:linear-gradient(135deg,var(--pk),var(--pk3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.h-p{font-size:clamp(.92rem,2vw,1.08rem);color:var(--muted);max-width:580px;margin:2rem auto;line-height:1.82;font-weight:300}
+.h-p strong{color:var(--text);font-weight:600}
+.h-acts{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2.5rem}
+.h-stats{display:flex;gap:3rem;justify-content:center;margin-top:3.5rem;flex-wrap:wrap}
+.hstat-n{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;background:linear-gradient(135deg,var(--pk),var(--pk3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;line-height:1}
+.hstat-l{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.14em}
+
+/* TICKER */
+.ticker-wrap{background:linear-gradient(135deg,#1a002a,#0d0018);padding:.65rem 0;overflow:hidden;white-space:nowrap;border-top:1px solid var(--pkb);border-bottom:1px solid var(--pkb)}
+.ticker-in{display:inline-flex;animation:tick 32s linear infinite}
+.ti{display:inline-flex;align-items:center;gap:1rem;padding:0 2rem;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.08em;color:var(--pk3)}
+.ts{color:var(--pkb)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* SECTION */
+.section{padding:6rem 2rem}
+.sec-k{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pk);font-weight:700;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+.sec-k::before{content:'';width:20px;height:1.5px;background:var(--pk)}
+.sec-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,5vw,3.5rem);line-height:.95;color:#fff}
+.sec-p{color:var(--muted);font-size:.9rem;line-height:1.8;margin-top:.75rem;font-weight:300}
+
+/* PROBLEM SECTION */
+.prob-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin-top:3rem}
+.prob-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:2rem}
+.prob-icon{font-size:2rem;margin-bottom:1rem;display:block}
+.prob-h{font-weight:700;font-size:.95rem;color:#fff;margin-bottom:.5rem}
+.prob-p{font-size:.83rem;color:var(--muted);line-height:1.75}
+
+/* SOLUTION SECTION */
+.sol-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin-top:3rem}
+.sol-card{background:linear-gradient(135deg,rgba(224,64,251,0.08),rgba(160,32,196,0.04));border:1px solid var(--pkb);border-radius:8px;padding:2rem;position:relative;overflow:hidden}
+.sol-card::before{content:'';position:absolute;top:0;right:0;width:80px;height:80px;background:radial-gradient(circle,rgba(224,64,251,0.15),transparent 70%)}
+.sol-num{font-family:'Bebas Neue',sans-serif;font-size:3rem;background:linear-gradient(135deg,var(--pk),var(--pk3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:.5rem}
+.sol-h{font-weight:700;font-size:.95rem;color:#fff;margin-bottom:.5rem}
+.sol-p{font-size:.83rem;color:var(--muted);line-height:1.75}
+
+/* HOW IT WORKS */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;margin-top:3rem;position:relative}
+.step{text-align:center;padding:0 1rem}
+.step-c{width:60px;height:60px;background:linear-gradient(135deg,var(--pk),var(--pk2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:#fff;margin:0 auto 1.25rem;box-shadow:0 0 0 8px var(--bg),0 0 0 10px var(--pkb)}
+.step-h{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:#fff;margin-bottom:.5rem;letter-spacing:.04em}
+.step-p{font-size:.83rem;color:var(--muted);line-height:1.75}
+
+/* LEADERBOARD */
+.lb-wrap{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:2rem}
+.lb-hd{display:grid;grid-template-columns:60px 1fr 100px 160px;gap:1rem;padding:.8rem 1.5rem;background:rgba(224,64,251,0.06);border-bottom:1px solid var(--border);font-size:.67rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lb-r{display:grid;grid-template-columns:60px 1fr 100px 160px;gap:1rem;padding:1rem 1.5rem;border-bottom:1px solid var(--border);align-items:center;background:var(--bg2);transition:background .2s;cursor:pointer}
+.lb-r:hover{background:rgba(224,64,251,0.06)}.lb-r:last-child{border-bottom:none}
+.lb-rn{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:rgba(255,255,255,.15)}
+.lb-rn.g{background:linear-gradient(135deg,var(--pk),var(--pk3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lb-rn.s{color:#94a3b8}.lb-rn.b{color:#cd7f32}
+.lb-ui{display:flex;align-items:center;gap:.75rem}
+.av{width:38px;height:38px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;color:#fff;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.lb-nm{font-weight:700;font-size:.875rem;color:#fff}
+.lb-wl{font-size:.67rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.lb-sc{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;background:linear-gradient(135deg,var(--pk),var(--pk3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lb-bd{display:flex;gap:3px;flex-wrap:wrap}
+.chip{display:inline-block;padding:2px 7px;background:var(--pkp);border:1px solid var(--pkb);font-size:.6rem;font-weight:700;color:var(--pk3);letter-spacing:.05em;text-transform:uppercase;border-radius:3px}
+
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--border);margin-top:3rem}
+.fc{background:var(--bg2);padding:2rem 1.75rem;position:relative;overflow:hidden;transition:background .3s}
+.fc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--pk),var(--pk3));transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.fc:hover{background:rgba(224,64,251,0.05)}.fc:hover::after{transform:scaleX(1)}
+.fc-i{font-size:1.8rem;margin-bottom:1rem;display:block}
+.fc-h{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:#fff;margin-bottom:.5rem;letter-spacing:.04em}
+.fc-p{font-size:.8rem;color:var(--muted);line-height:1.75}
+.fc-pts{display:inline-block;margin-top:.75rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--pk);border:1px solid var(--pkb);padding:.2rem .6rem;background:var(--pkp);border-radius:3px}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--bg3);color:var(--text);padding:.9rem 1.4rem;font-size:.84rem;font-weight:500;z-index:9999;transform:translateY(130%);transition:transform .4s cubic-bezier(.34,1.56,.64,1);max-width:310px;border-left:3px solid var(--pk);border-radius:6px;border:1px solid var(--pkb)}
+.toast.on{transform:translateY(0)}
+
+/* MODAL */
+.mb{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:300;display:none;align-items:center;justify-content:center;padding:1rem}
+.mb.on{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:10px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.mh{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.mt{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;color:#fff;letter-spacing:.05em}
+.mc{font-size:1.4rem;cursor:pointer;color:var(--muted);background:none;border:none;line-height:1}.mc:hover{color:var(--pk3)}
+.mbody{padding:1.5rem}
+
+/* DASHBOARD */
+.dash{display:none;min-height:100vh;background:var(--bg);padding-top:62px}
+.dash.on{display:block}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,0,16,.97);border-top:1px solid var(--border);display:none;z-index:99;backdrop-filter:blur(20px)}
+.bnav.on{display:flex}
+.bni-wrap{display:flex;width:100%}
+.bni{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.58rem;font-weight:700;color:var(--muted);cursor:pointer;padding:.6rem .75rem;transition:color .2s;text-transform:uppercase;letter-spacing:.07em;flex:1}
+.bni.on,.bni:hover{color:var(--pk3)}
+.bni-icon{font-size:1.25rem}
+.page{display:none;padding:1.5rem;max-width:680px;margin:0 auto;padding-bottom:90px}
+.page.on{display:block}
+
+/* FEED */
+.feed-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+.feed-title{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:#fff;letter-spacing:.05em}
+.post{background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:.9rem;transition:border-color .25s;overflow:hidden}
+.post:hover{border-color:var(--pkb)}
+.post-top{display:flex;align-items:center;gap:.75rem;padding:.9rem 1.1rem .65rem}
+.post-uname{font-weight:700;font-size:.85rem;color:#fff;cursor:pointer;transition:color .2s;flex:1}.post-uname:hover{color:var(--pk3)}
+.post-time{font-size:.67rem;color:var(--muted);margin-top:1px}
+.post-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;background:var(--pkp);border:1px solid var(--pkb);font-size:.6rem;font-weight:700;color:var(--pk3);text-transform:uppercase;border-radius:3px;flex-shrink:0}
+.post-body{padding:.1rem 1.1rem .75rem}
+.post-title-t{font-weight:700;font-size:.88rem;color:#fff;margin-bottom:.35rem}
+.post-desc{font-size:.8rem;color:var(--muted);line-height:1.65;margin-bottom:.4rem}
+.post-preview{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;padding:.65rem 1rem;margin:.4rem 0;display:flex;align-items:center;gap:.75rem;cursor:pointer;transition:background .2s}
+.post-preview:hover{background:rgba(224,64,251,0.08);border-color:var(--pkb)}
+.prev-icon{font-size:1.4rem;flex-shrink:0}
+.prev-domain{font-size:.72rem;color:var(--pk3);font-weight:700;font-family:'JetBrains Mono',monospace}
+.prev-label{font-size:.73rem;color:var(--muted);margin-top:1px}
+.prev-arrow{margin-left:auto;color:var(--muted)}
+.post-pts{font-family:'Bebas Neue',sans-serif;font-size:.95rem;color:var(--pk);padding:0 1.1rem .5rem;display:flex;align-items:center;gap:.5rem}
+.vbadge{display:inline-flex;align-items:center;gap:2px;font-size:.62rem;color:#4ade80;font-weight:600;text-transform:none;letter-spacing:0;font-family:'DM Sans',sans-serif}
+.post-acts{display:flex;border-top:1px solid var(--border)}
+.pa{flex:1;display:flex;align-items:center;justify-content:center;gap:.35rem;padding:.6rem;font-size:.75rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;border:none;background:none;font-family:'DM Sans',sans-serif}
+.pa:hover{background:var(--pkp);color:var(--pk3)}.pa.liked{color:var(--pk)}
+.cw{background:rgba(0,0,0,.2);border-top:1px solid var(--border);padding:.75rem 1.1rem;display:none}
+.cw.on{display:block}
+.cmt{display:flex;gap:.5rem;margin-bottom:.5rem}
+.c-av{width:24px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.58rem;font-weight:800;color:#fff;flex-shrink:0}
+.c-bd{background:var(--bg3);border:1px solid var(--border);padding:.35rem .65rem;flex:1;border-radius:5px}
+.c-nm{font-size:.68rem;font-weight:700;color:var(--pk3)}
+.c-tx{font-size:.77rem;color:var(--muted);line-height:1.5}
+.c-inp{display:flex;gap:.5rem;margin-top:.5rem}
+.c-inp input{flex:1;font-size:.8rem;border-radius:20px;padding:.42rem .85rem;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif}
+.c-inp input:focus{outline:none;border-color:var(--pk)}
+
+/* PROFILE */
+.p-hero{background:linear-gradient(135deg,var(--bg3),var(--bg2));border-bottom:1px solid var(--border);padding:2rem 1.5rem 1.5rem;position:relative;overflow:hidden}
+.p-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:250px;height:250px;background:radial-gradient(circle,rgba(224,64,251,0.2),transparent 70%);pointer-events:none}
+.p-big-av{width:72px;height:72px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:#fff;border:2px solid var(--pkb);margin-bottom:1rem;position:relative;z-index:1}
+.p-name{font-family:'Bebas Neue',sans-serif;font-size:1.75rem;color:#fff;letter-spacing:.05em;position:relative;z-index:1}
+.p-wlt{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);position:relative;z-index:1}
+.p-bio{font-size:.83rem;color:var(--muted);margin-top:.5rem;line-height:1.65;position:relative;z-index:1}
+.p-handles{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.65rem;position:relative;z-index:1}
+.handle{display:inline-flex;align-items:center;gap:.3rem;padding:.28rem .7rem;background:rgba(224,64,251,0.08);border:1px solid var(--pkb);font-size:.73rem;color:var(--pk3);border-radius:4px}
+.p-stats{display:flex;gap:2rem;margin-top:1.1rem;position:relative;z-index:1}
+.p-sv{font-family:'Bebas Neue',sans-serif;font-size:2rem;background:linear-gradient(135deg,var(--pk),var(--pk3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;line-height:1}
+.p-sl{font-size:.63rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.p-acts{display:flex;gap:.5rem;margin-top:1.1rem;position:relative;z-index:1}
+.ptabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+.ptab{padding:.55rem 1.1rem;font-size:.78rem;font-weight:700;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;text-transform:uppercase;letter-spacing:.08em;transition:all .2s}
+.ptab.on{color:var(--pk3);border-bottom-color:var(--pk)}
+.share-box{background:var(--pkp);border:1px solid var(--pkb);padding:.9rem 1.1rem;border-radius:6px;display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.share-url{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--text);flex:1;word-break:break-all}
+
+/* SUBMIT */
+.sub-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-bottom:1rem}
+input,select,textarea{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:5px;padding:.65rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.875rem;width:100%;transition:border-color .2s;margin-top:4px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pk);background:rgba(224,64,251,0.06)}
+select option{background:var(--bg2);color:var(--text)}
+textarea{resize:vertical;min-height:80px}
+label{font-size:.67rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;display:block}
+.fg{margin-bottom:1rem}
+
+/* MESSAGES */
+.msg-item{display:flex;align-items:center;gap:.75rem;padding:.85rem 1.1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .2s;border-radius:6px}
+.msg-item:hover{background:var(--pkp)}
+.msg-nm{font-weight:700;font-size:.85rem;color:#fff}
+.msg-prev{font-size:.73rem;color:var(--muted)}
+.chat-win{position:fixed;inset:0;top:62px;bottom:62px;background:var(--bg);z-index:50;display:none;flex-direction:column}
+.chat-win.on{display:flex}
+.chat-head{display:flex;align-items:center;gap:.75rem;padding:.9rem 1.1rem;border-bottom:1px solid var(--border);background:var(--bg2)}
+.chat-back{font-size:1.2rem;cursor:pointer;color:var(--muted);background:none;border:none;padding:.2rem}.chat-back:hover{color:var(--pk3)}
+.chat-msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.5rem;background:var(--bg)}
+.bubble{max-width:75%;padding:.55rem .85rem;border-radius:6px;font-size:.84rem;line-height:1.55}
+.b-out{background:linear-gradient(135deg,var(--pk),var(--pk2));color:#fff;align-self:flex-end;border-bottom-right-radius:2px}
+.b-in{background:var(--bg3);color:var(--text);align-self:flex-start;border:1px solid var(--border);border-bottom-left-radius:2px}
+.b-time{font-size:.6rem;opacity:.6;margin-top:2px}
+.chat-inp{display:flex;gap:.5rem;padding:.7rem 1rem;border-top:1px solid var(--border);background:var(--bg2)}
+.chat-inp input{flex:1;border-radius:20px;padding:.55rem 1rem;margin-top:0}
+
+/* BADGES */
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.75rem}
+.b-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.9rem;text-align:center;transition:border-color .2s}.b-card:hover{border-color:var(--pkb)}
+.b-em{font-size:1.9rem;display:block;margin-bottom:.35rem}
+.b-nm{font-weight:700;font-size:.78rem;color:#fff}
+.b-desc{font-size:.68rem;color:var(--muted);margin-top:1px;line-height:1.4}
+
+/* LB FILTERS */
+.lb-filters{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.lf{padding:.35rem .85rem;font-size:.72rem;font-weight:700;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;transition:all .2s;border-radius:4px}
+.lf.on{border-color:var(--pk);color:var(--pk3);background:var(--pkp)}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s,transform .65s}
+.reveal.vis{opacity:1;transform:translateY(0)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--pk);border-radius:4px}
+@media(max-width:768px){nav{padding:.8rem 1.25rem}.lb-hd,.lb-r{grid-template-columns:50px 1fr 80px}.lb-hd>:last-child,.lb-r>:last-child{display:none}.section{padding:4rem 1.5rem}}
+</style>
+</head>
+<body>
+
+<div class="demo-badge">🎬 DEMO MODE</div>
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="goHome()">
+    <svg class="logo-icon" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="url(#lg1)"/>
+      <path d="M8 16L13 21L24 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="16" cy="16" r="10" stroke="white" stroke-width="1.5" opacity="0.3"/>
+      <defs><linearGradient id="lg1" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#e040fb"/><stop offset="1" stop-color="#9c27b0"/></linearGradient></defs>
+    </svg>
+    ProofLayer
+  </div>
+  <div class="nav-r" id="navR">
+    <button class="btn btn-pk" onclick="connectDemo()">🔮 Connect Wallet</button>
+  </div>
+</nav>
+
+<!-- LANDING -->
+<div id="landing">
+<section class="hero">
+  <div class="hgrid"></div><div class="hg1"></div><div class="hg2"></div>
+  <div class="h-in">
+    <div class="h-pill"><span class="pdot"></span>Live on Solana · Home of Web3 Proof</div>
+    <h1 class="h-h1">Your Work.<br>Your Proof.<em>Your Reputation.</em></h1>
+    <p class="h-p">ProofLayer is the <strong>decentralized contribution layer</strong> for Web3 builders. Log your threads, code, designs and DAO votes. Build a verifiable on-chain reputation. <strong>Get discovered. Get hired. Get recognised.</strong></p>
+    <div class="h-acts">
+      <button class="btn btn-pk" onclick="connectDemo()">🔮 Try the Demo</button>
+      <button class="btn btn-out" onclick="scrollTo('#how')">See How It Works</button>
+    </div>
+    <div class="h-stats">
+      <div><span class="hstat-n" data-target="2400">0</span><div class="hstat-l">Contributors</div></div>
+      <div><span class="hstat-n" data-target="18400">0</span><div class="hstat-l">Contributions</div></div>
+      <div><span class="hstat-n" data-target="340">0</span><div class="hstat-l">DAOs Tracked</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker-wrap"><div class="ticker-in" id="ticker">
+  <span class="ti">⚡ Thread Contributions <span class="ts">✦</span></span><span class="ti">🏆 Live Leaderboard <span class="ts">✦</span></span><span class="ti">🔮 Phantom Wallet Auth <span class="ts">✦</span></span><span class="ti">🏅 On-Chain Badges <span class="ts">✦</span></span><span class="ti">💬 Builder Messaging <span class="ts">✦</span></span><span class="ti">🏛️ DAO Participation <span class="ts">✦</span></span><span class="ti">🎨 Design Tracking <span class="ts">✦</span></span><span class="ti">💻 Code Contributions <span class="ts">✦</span></span><span class="ti">🔗 Shareable Profiles <span class="ts">✦</span></span><span class="ti">🌐 Built on Solana <span class="ts">✦</span></span>
+  <span class="ti">⚡ Thread Contributions <span class="ts">✦</span></span><span class="ti">🏆 Live Leaderboard <span class="ts">✦</span></span><span class="ti">🔮 Phantom Wallet Auth <span class="ts">✦</span></span><span class="ti">🏅 On-Chain Badges <span class="ts">✦</span></span><span class="ti">💬 Builder Messaging <span class="ts">✦</span></span><span class="ti">🏛️ DAO Participation <span class="ts">✦</span></span><span class="ti">🎨 Design Tracking <span class="ts">✦</span></span><span class="ti">💻 Code Contributions <span class="ts">✦</span></span><span class="ti">🔗 Shareable Profiles <span class="ts">✦</span></span><span class="ti">🌐 Built on Solana <span class="ts">✦</span></span>
+</div></div>
+
+<!-- PROBLEM -->
+<section class="section" style="background:var(--bg2)" id="problem">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="sec-k reveal">The Problem</div>
+    <h2 class="sec-h reveal">Web3 Has a Reputation Crisis</h2>
+    <p class="sec-p reveal" style="max-width:560px">The decentralized economy runs on trust — but there is no trustworthy way to verify who has actually built what. Great contributors stay invisible. Projects make bad hires. DAOs can't find talent.</p>
+    <div class="prob-grid">
+      <div class="prob-card reveal"><span class="prob-icon">🔍</span><div class="prob-h">No Unified Identity</div><div class="prob-p">Your reputation is scattered across Twitter, GitHub, Discord and dozens of DAOs. No single verifiable source of truth exists for Web3 contributors.</div></div>
+      <div class="prob-card reveal"><span class="prob-icon">👻</span><div class="prob-h">Contributions Vanish</div><div class="prob-p">You spent 12 hours writing a Solana thread. 5,000 people read it. The algorithm buried it. Your effort was real — but the proof is gone forever.</div></div>
+      <div class="prob-card reveal"><span class="prob-icon">🤝</span><div class="prob-h">No Trust Layer</div><div class="prob-p">When a DAO wants to hire a contributor, anyone can claim to be a developer or designer. There is no objective verification — just promises and screenshots.</div></div>
+      <div class="prob-card reveal"><span class="prob-icon">🔇</span><div class="prob-h">Best Builders Are Invisible</div><div class="prob-p">Serious contributors focus on building, not self-promotion. Without a discovery system, the best talent in Web3 goes completely unnoticed.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="section" id="solution">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="sec-k reveal">The Solution</div>
+    <h2 class="sec-h reveal">ProofLayer Fixes This</h2>
+    <p class="sec-p reveal" style="max-width:560px">A decentralized reputation layer where every contribution is verified, every builder is discoverable, and your reputation is permanently owned by you.</p>
+    <div class="sol-grid">
+      <div class="sol-card reveal"><div class="sol-num">01</div><div class="sol-h">Verified Contribution Records</div><div class="sol-p">Submit any contribution with a proof link. Our backend verifies the URL is real and publicly accessible. Every record is signed to your Phantom wallet — tamper-proof forever.</div></div>
+      <div class="sol-card reveal"><div class="sol-num">02</div><div class="sol-h">Portable On-Chain Reputation</div><div class="sol-p">Your ProofLayer profile is your Web3 resume. Share one link with any project, DAO or employer. They instantly see your verified score, badges and full contribution history.</div></div>
+      <div class="sol-card reveal"><div class="sol-num">03</div><div class="sol-h">Live Community Feed</div><div class="sol-p">A social feed where every contribution appears in real time. Like, comment and discover what builders across the Solana ecosystem are shipping every day.</div></div>
+      <div class="sol-card reveal"><div class="sol-num">04</div><div class="sol-h">Builder Networking</div><div class="sol-p">Message any contributor directly. DAOs can reach out to builders they discover on the leaderboard. Networking built right into your reputation layer.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" style="background:var(--bg2)" id="how">
+  <div style="max-width:900px;margin:0 auto;text-align:center">
+    <div class="sec-k reveal" style="justify-content:center">Simple Process</div>
+    <h2 class="sec-h reveal">Zero to Reputation in 3 Steps</h2>
+    <div class="steps">
+      <div class="step reveal"><div class="step-c">1</div><div class="step-h">Connect Phantom</div><div class="step-p">Connect your Phantom wallet and sign a one-time message. Your wallet address becomes your permanent, verifiable ProofLayer identity.</div></div>
+      <div class="step reveal"><div class="step-c">2</div><div class="step-h">Log Contributions</div><div class="step-p">Submit threads, code, designs, DAO votes and events with real proof links. Each contribution is URL-verified, scored and saved to the database permanently.</div></div>
+      <div class="step reveal"><div class="step-c">3</div><div class="step-h">Rise & Get Discovered</div><div class="step-p">Watch your score grow, earn badges and climb the live leaderboard. Share your profile link as your Web3 resume. Let your reputation do the talking.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCORING -->
+<section class="section">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="sec-k reveal">Contribution Types</div>
+    <h2 class="sec-h reveal">Every Type of Work Counts</h2>
+    <p class="sec-p reveal" style="max-width:500px">Five contribution categories cover everything builders actually do. Higher complexity earns more points.</p>
+    <div class="feat-grid">
+      <div class="fc reveal"><span class="fc-i">✍️</span><div class="fc-h">Thread / Content</div><div class="fc-p">X/Twitter threads, blog posts, Mirror articles, newsletters and educational content. Every word you write gets permanent credit.</div><span class="fc-pts">+10 PTS EACH</span></div>
+      <div class="fc reveal"><span class="fc-i">🎨</span><div class="fc-h">Design / Creative</div><div class="fc-p">UI/UX work, brand identity, motion design, NFT artwork and Figma files. Designers are first-class contributors on ProofLayer.</div><span class="fc-pts">+15 PTS EACH</span></div>
+      <div class="fc reveal"><span class="fc-i">💻</span><div class="fc-h">Code / Development</div><div class="fc-p">GitHub PRs, open source commits, Anchor programs and smart contract deployments. Code earns the most points.</div><span class="fc-pts">+20 PTS EACH</span></div>
+      <div class="fc reveal"><span class="fc-i">🏛️</span><div class="fc-h">DAO Participation</div><div class="fc-p">Governance votes, proposals and treasury decisions on Realms, Snapshot and other platforms. Showing up in governance matters.</div><span class="fc-pts">+10 PTS EACH</span></div>
+      <div class="fc reveal"><span class="fc-i">🎪</span><div class="fc-h">Event Attendance</div><div class="fc-p">Hackathons, conferences, meetups and workshops. In-person and digital presence both count.</div><span class="fc-pts">+5 PTS EACH</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD PREVIEW -->
+<section class="section" style="background:var(--bg2)" id="leaderboard">
+  <div style="max-width:900px;margin:0 auto">
+    <div class="sec-k reveal">Live Rankings</div>
+    <h2 class="sec-h reveal">Top Contributors<br>in the Ecosystem</h2>
+    <p class="sec-p reveal">Real builders. Real contributions. Every score earned through verified work — no shortcuts.</p>
+    <div class="lb-wrap reveal">
+      <div class="lb-hd"><div>Rank</div><div>Contributor</div><div>Score</div><div>Badges</div></div>
+      <div class="lb-r" onclick="showProfile('alpha')"><div class="lb-rn g">01</div><div class="lb-ui"><div class="av" style="background:#e040fb">AB</div><div><div class="lb-nm">AlphaBuilder</div><div class="lb-wl">7xK3...vN1</div></div></div><div class="lb-sc">980</div><div class="lb-bd"><span class="chip">🏗️ Builder</span><span class="chip">💎 Elite</span></div></div>
+      <div class="lb-r" onclick="showProfile('design')"><div class="lb-rn s">02</div><div class="lb-ui"><div class="av" style="background:#9c27b0">DQ</div><div><div class="lb-nm">DesignQueen</div><div class="lb-wl">3mF8...Px2</div></div></div><div class="lb-sc">870</div><div class="lb-bd"><span class="chip">🎨 Designer</span><span class="chip">🎯 Multi-Talent</span></div></div>
+      <div class="lb-r" onclick="showProfile('sol')"><div class="lb-rn b">03</div><div class="lb-ui"><div class="av" style="background:#7b1fa2">SD</div><div><div class="lb-nm">SolDev</div><div class="lb-wl">9pR2...Vy5</div></div></div><div class="lb-sc">840</div><div class="lb-bd"><span class="chip">💻 Core Dev</span><span class="chip">🏛️ DAO Star</span></div></div>
+      <div class="lb-r" onclick="showProfile('content')"><div class="lb-rn">04</div><div class="lb-ui"><div class="av" style="background:#6a1b9a">CK</div><div><div class="lb-nm">ContentKing</div><div class="lb-wl">4nX7...oP6</div></div></div><div class="lb-sc">760</div><div class="lb-bd"><span class="chip">✍️ Writer</span><span class="chip">🔥 Consistent</span></div></div>
+      <div class="lb-r" onclick="showProfile('dao')"><div class="lb-rn">05</div><div class="lb-ui"><div class="av" style="background:#4a148c">DM</div><div><div class="lb-nm">DAOmaster</div><div class="lb-wl">8qY1...rE9</div></div></div><div class="lb-sc">690</div><div class="lb-bd"><span class="chip">🏛️ DAO Star</span><span class="chip">🌟 Rising Star</span></div></div>
+    </div>
+    <div style="text-align:center;margin-top:2rem"><button class="btn btn-pk" onclick="connectDemo()">🔮 Try the Demo — Join the Leaderboard</button></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div style="background:linear-gradient(135deg,#1a002a,#0d0018);padding:7rem 2rem;text-align:center;position:relative;overflow:hidden;border-top:1px solid var(--pkb)">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Bebas Neue',sans-serif;font-size:16rem;color:rgba(224,64,251,0.05);pointer-events:none;white-space:nowrap">PROOF</div>
+  <h2 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,7vw,5.5rem);color:#fff;line-height:.9;position:relative">Stop Building<br>in the Dark.</h2>
+  <p style="color:var(--muted);font-size:1rem;margin:2rem auto;max-width:500px;position:relative;line-height:1.75">Your contributions deserve to be seen, verified and permanently owned. Connect your wallet and start building your on-chain legacy today.</p>
+  <button class="btn btn-pk" style="font-size:.9rem;padding:.85rem 2.2rem;position:relative" onclick="connectDemo()">🔮 Try the Demo Now</button>
+  <div style="margin-top:2rem;font-size:.72rem;color:var(--muted);letter-spacing:.12em;position:relative">NO GAS FEES · PHANTOM WALLET · BUILT ON SOLANA</div>
+</div>
+
+<footer style="background:var(--bg);padding:2.5rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;border-top:1px solid var(--border)">
+  <div style="display:flex;align-items:center;gap:.6rem;font-family:'Bebas Neue',sans-serif;font-size:1.4rem;background:linear-gradient(135deg,var(--pk),var(--pk3));-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+    <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="url(#lg2)"/><path d="M8 16L13 21L24 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="10" stroke="white" stroke-width="1.5" opacity="0.3"/><defs><linearGradient id="lg2" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#e040fb"/><stop offset="1" stop-color="#9c27b0"/></linearGradient></defs></svg>
+    ProofLayer
+  </div>
+  <div style="font-size:.72rem;color:var(--muted)">© 2025 ProofLayer · Built on Solana · Demo Version</div>
+</footer>
+</div><!-- end landing -->
+
+<!-- DASHBOARD -->
+<div class="dash" id="dashboard">
+  <div class="bnav" id="bnav"><div class="bni-wrap">
+    <div class="bni on" id="bn-feed" onclick="showPage('feed')"><span class="bni-icon">🏠</span>Feed</div>
+    <div class="bni" id="bn-lb" onclick="showPage('lb')"><span class="bni-icon">🏆</span>Ranks</div>
+    <div class="bni" id="bn-submit" onclick="showPage('submit')"><span class="bni-icon">➕</span>Submit</div>
+    <div class="bni" id="bn-messages" onclick="showPage('messages')"><span class="bni-icon">💬</span>Messages</div>
+    <div class="bni" id="bn-me" onclick="showPage('me')"><span class="bni-icon">👤</span>Profile</div>
+  </div></div>
+
+  <!-- FEED PAGE -->
+  <div class="page on" id="page-feed">
+    <div class="feed-top"><div class="feed-title">🏠 Live Feed</div><button class="btn btn-pk btn-sm" onclick="showPage('submit')">+ Submit</button></div>
+    <div id="feedContent"></div>
+  </div>
+
+  <!-- LEADERBOARD PAGE -->
+  <div class="page" id="page-lb">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:#fff;letter-spacing:.05em;margin-bottom:1rem">🏆 Leaderboard</div>
+    <div class="lb-filters">
+      <button class="lf on" onclick="setLbF('all',this)">All</button>
+      <button class="lf" onclick="setLbF('code',this)">Developers</button>
+      <button class="lf" onclick="setLbF('design',this)">Designers</button>
+      <button class="lf" onclick="setLbF('thread',this)">Writers</button>
+      <button class="lf" onclick="setLbF('dao',this)">DAO</button>
+    </div>
+    <div class="lb-wrap"><div class="lb-hd"><div>Rank</div><div>Contributor</div><div>Score</div><div>Badges</div></div><div id="lbContent"></div></div>
+  </div>
+
+  <!-- SUBMIT PAGE -->
+  <div class="page" id="page-submit">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:#fff;letter-spacing:.05em;margin-bottom:1.25rem">➕ Submit Contribution</div>
+    <div class="sub-card">
+      <div class="fg"><label>Contribution Title</label><input type="text" id="fTitle" placeholder="e.g. Wrote Solana staking guide on X"/></div>
+      <div class="fg"><label>Type</label><select id="fType"><option value="thread">✍️ Thread / Content (+10 pts)</option><option value="design">🎨 Design / Creative (+15 pts)</option><option value="code">💻 Code / Development (+20 pts)</option><option value="dao">🏛️ DAO Participation (+10 pts)</option><option value="event">🎪 Event Attendance (+5 pts)</option></select></div>
+      <div class="fg"><label>Proof Link</label><input type="url" id="fLink" placeholder="https://x.com/yourthread"/></div>
+      <div class="fg"><label>Description (optional)</label><textarea id="fDesc" placeholder="Brief description..."></textarea></div>
+      <button class="btn btn-pk" style="width:100%;justify-content:center" onclick="demoSubmit()">🚀 Submit & Earn Points</button>
+    </div>
+  </div>
+
+  <!-- MESSAGES PAGE -->
+  <div class="page" id="page-messages">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:#fff;letter-spacing:.05em;margin-bottom:1rem">💬 Messages</div>
+    <div id="msgList"></div>
+  </div>
+
+  <!-- MY PROFILE PAGE -->
+  <div class="page" id="page-me">
+    <div class="p-hero">
+      <div class="p-big-av" id="myAva" style="background:#e040fb">YO</div>
+      <div class="p-name" id="myName">You (Demo User)</div>
+      <div class="p-wlt" id="myWlt">Demo...Mode</div>
+      <div class="p-bio">Exploring ProofLayer — the decentralized reputation layer for Web3 builders.</div>
+      <div class="p-handles"><span class="handle">𝕏 @yourtwitterhandle</span><span class="handle">✈️ @yourtelegram</span></div>
+      <div class="p-stats">
+        <div><span class="p-sv" id="myScore">0</span><div class="p-sl">Score</div></div>
+        <div><span class="p-sv" id="myContribs">0</span><div class="p-sl">Contributions</div></div>
+        <div><span class="p-sv" id="myBadgeCount">0</span><div class="p-sl">Badges</div></div>
+      </div>
+      <div class="p-acts">
+        <button class="btn btn-pk btn-sm" onclick="toast('Profile editing available in the live app!')">✏️ Edit Profile</button>
+        <button class="btn btn-gh btn-sm" onclick="toast('Share link copied! (demo)')">🔗 Share Profile</button>
+      </div>
+    </div>
+    <div style="padding:1.25rem 1.5rem;padding-bottom:90px">
+      <div class="share-box">
+        <div class="share-url">prooflayer.onrender.com/index.html#profile/YourWallet</div>
+        <button class="btn btn-pk btn-xs" onclick="toast('Copied! Anyone can view your profile with this link.')">Copy</button>
+      </div>
+      <div class="ptabs"><div class="ptab on" onclick="showPTab('c',this)">Contributions</div><div class="ptab" onclick="showPTab('b',this)">Badges</div></div>
+      <div id="myContribTab"><div style="text-align:center;padding:2rem;color:var(--muted)">No contributions yet — go submit your first one!</div></div>
+      <div id="myBadgeTab" style="display:none"><div class="bg-grid" id="myBadgesGrid"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT WINDOW -->
+<div class="chat-win" id="chatWin">
+  <div class="chat-head">
+    <button class="chat-back" onclick="closeChat()">←</button>
+    <div class="av" id="chatAv" style="background:#e040fb;width:34px;height:34px;font-size:.75rem">?</div>
+    <div><div style="font-weight:700;font-size:.85rem;color:#fff" id="chatName">—</div><div style="font-size:.67rem;color:var(--muted)">ProofLayer contributor</div></div>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-inp"><input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendDemoMsg()"/><button class="btn btn-pk btn-sm" onclick="sendDemoMsg()">Send</button></div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="mb" id="profileModal">
+  <div class="modal">
+    <div class="mh"><div class="mt" id="pmTitle">Profile</div><button class="mc" onclick="document.getElementById('profileModal').classList.remove('on')">×</button></div>
+    <div class="mbody" id="pmBody"></div>
+  </div>
+</div>
+
+<script>
+// ════ DEMO DATA ════
+const DEMO_USER = { name:'You (Demo User)', wallet:'Demo...Mode', score:0, contribs:[], badges:[] };
+const DEMO_COLORS=['#e040fb','#9c27b0','#7b1fa2','#6a1b9a','#4a148c','#ab47bc'];
+const TM={thread:{emoji:'✍️',label:'Thread',pts:10,color:'#60a5fa'},design:{emoji:'🎨',label:'Design',pts:15,color:'#f472b6'},code:{emoji:'💻',label:'Code',pts:20,color:'#a78bfa'},dao:{emoji:'🏛️',label:'DAO',pts:10,color:'#34d399'},event:{emoji:'🎪',label:'Event',pts:5,color:'#fbbf24'}};
+const BADGE_DEFS=[
+  {id:'writer',name:'✍️ Writer',emoji:'✍️',desc:'Submitted first thread',check:b=>b.thread>=1},
+  {id:'designer',name:'🎨 Designer',emoji:'🎨',desc:'Submitted first design',check:b=>b.design>=1},
+  {id:'builder',name:'🏗️ Builder',emoji:'🏗️',desc:'Submitted first code',check:b=>b.code>=1},
+  {id:'dao',name:'🏛️ DAO Star',emoji:'🏛️',desc:'Participated in governance',check:b=>b.dao>=1},
+  {id:'start',name:'🚀 Getting Started',emoji:'🚀',desc:'First contribution',check:b=>b._total>=1},
+  {id:'rising',name:'🌟 Rising Star',emoji:'🌟',desc:'Reached 100 pts',check:b=>b._score>=100},
+  {id:'top',name:'🏆 Top Contributor',emoji:'🏆',desc:'Reached 500 pts',check:b=>b._score>=500},
+  {id:'multi',name:'🎯 Multi-Talent',emoji:'🎯',desc:'Contributed in 3+ categories',check:b=>{const cats=['thread','design','code','dao','event'];return cats.filter(c=>b[c]>=1).length>=3}},
+];
+const DEMO_FEED=[
+  {id:'f1',username:'AlphaBuilder',wallet:'7xK3...vN1',color:'#e040fb',type:'code',title:'Submitted Anchor staking program to Solana mainnet',desc:'Full SPL token staking implementation with lock periods and reward distribution.',link:'https://github.com/alpha/sol-stake',domain:'github.com',pts:20,time:'2h ago',likes:34,comments:['🔥 Incredible work!','This is what builders do']},
+  {id:'f2',username:'DesignQueen',wallet:'3mF8...Px2',color:'#9c27b0',type:'design',title:'Redesigned ProofLayer dashboard UI — full Figma file',desc:'Complete redesign with dark glassmorphism aesthetic and improved mobile flow.',link:'https://figma.com/file/prooflayer',domain:'figma.com',pts:15,time:'4h ago',likes:61,comments:['Stunning work 🎨','The mobile version is perfect']},
+  {id:'f3',username:'ContentKing',wallet:'4nX7...oP6',color:'#7b1fa2',type:'thread',title:'Thread: How Solana achieves 65k TPS — a complete breakdown',desc:'28-tweet educational thread covering Proof of History, Tower BFT and Gulf Stream.',link:'https://x.com/contentking/status/123',domain:'x.com',pts:10,time:'6h ago',likes:128,comments:['Best Solana thread of the year','Bookmarked instantly']},
+  {id:'f4',username:'DAOmaster',wallet:'8qY1...rE9',color:'#6a1b9a',type:'dao',title:'Voted on Mango Markets governance proposal #47 — treasury rebalance',desc:'Participated in on-chain vote for 2M USDC treasury rebalancing across yield strategies.',link:'https://app.realms.today/dao/mango',domain:'app.realms.today',pts:10,time:'8h ago',likes:19,comments:['DAO governance is underrated']},
+  {id:'f5',username:'SolDev',wallet:'9pR2...Vy5',color:'#4a148c',type:'code',title:'Open sourced: Solana NFT royalty enforcement program',desc:'Anchor program enforcing creator royalties at the protocol level — not platform level.',link:'https://github.com/soldev/nft-royalty',domain:'github.com',pts:20,time:'12h ago',likes:87,comments:['Finally someone built this','The ecosystem needed this']},
+];
+const DEMO_LB=[
+  {rank:1,name:'AlphaBuilder',wallet:'7xK3...vN1',score:980,badges:['🏗️ Builder','💎 Elite'],type:'code',color:'#e040fb'},
+  {rank:2,name:'DesignQueen',wallet:'3mF8...Px2',score:870,badges:['🎨 Designer','🎯 Multi-Talent'],type:'design',color:'#9c27b0'},
+  {rank:3,name:'SolDev',wallet:'9pR2...Vy5',score:840,badges:['💻 Core Dev','🏛️ DAO Star'],type:'code',color:'#7b1fa2'},
+  {rank:4,name:'ContentKing',wallet:'4nX7...oP6',score:760,badges:['✍️ Writer','🔥 Consistent'],type:'thread',color:'#6a1b9a'},
+  {rank:5,name:'DAOmaster',wallet:'8qY1...rE9',score:690,badges:['🏛️ DAO Star','🌟 Rising Star'],type:'dao',color:'#4a148c'},
+];
+const DEMO_PROFILES={
+  alpha:{name:'AlphaBuilder',wallet:'7xK3...mPqR',score:980,bio:'Core developer on Solana. Building open source tools for the ecosystem.',x:'@alphabuilder',gh:'alphabuilder',contribs:['Anchor staking program','NFT marketplace smart contract','SPL token vesting program'],badges:['🏗️ Builder','💎 Elite Builder','⚡ Power Contributor']},
+  design:{name:'DesignQueen',wallet:'3mF8...nTyL',score:870,bio:'UI/UX designer crafting beautiful Web3 experiences. Based in Lagos 🇳🇬.',x:'@designqueen',tg:'@designqueen',contribs:['ProofLayer dashboard redesign','Solana NFT marketplace UI','DAO governance portal design'],badges:['🎨 Designer','🖌️ Senior Designer','🎯 Multi-Talent']},
+  sol:{name:'SolDev',wallet:'9pR2...kJcW',score:840,bio:'Anchor protocol developer. Smart contract auditor. Solana ecosystem builder.',gh:'soldev',contribs:['NFT royalty enforcement program','Solana staking dApp','Open source AMM implementation'],badges:['💻 Core Dev','🏗️ Builder','🏛️ DAO Star']},
+  content:{name:'ContentKing',wallet:'4nX7...bMoP',score:760,bio:'Web3 educator writing threads about DeFi, Solana and the future of money.',x:'@contentking',contribs:['Solana TPS breakdown thread','DeFi yield farming guide','NFT market analysis thread'],badges:['✍️ Writer','📝 Storyteller','🔥 Consistent']},
+  dao:{name:'DAOmaster',wallet:'8qY1...sHrE',score:690,bio:'Governance specialist. Voted in 40+ DAOs. Contributor to Mango, Realms and more.',x:'@daomaster',tg:'@daomaster',contribs:['Mango Markets governance vote','Realms treasury proposal','MetaDAO decision market vote'],badges:['🏛️ DAO Star','⭐ DAO Contributor','🌟 Rising Star']},
+};
+const DEMO_MESSAGES=[
+  {from:'AlphaBuilder',color:'#e040fb',msgs:['Hey! Saw your contributions on ProofLayer 🔥','Would love to collaborate on the next Solana hackathon','Our team is building a cross-chain bridge — need a solid dev']},
+  {from:'DesignQueen',color:'#9c27b0',msgs:['Love what you submitted!','We are working on a new DeFi protocol and need UI help','Check out my profile and let me know what you think']},
+];
+
+// ════ STATE ════
+let S={score:0,contribs:[],badges:[],breakdown:{},lbFilter:'all',chatWith:null,chatMsgs:{}};
+
+// ════ UTILS ════
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4000);}
+function scrollTo(id){document.querySelector(id)?.scrollIntoView({behavior:'smooth'});}
+function goHome(){document.getElementById('landing').style.display='block';document.getElementById('dashboard').classList.remove('on');document.getElementById('bnav').classList.remove('on');document.getElementById('navR').innerHTML='<button class="btn btn-pk" onclick="connectDemo()">🔮 Connect Wallet</button>';}
+function getDomain(url){try{return new URL(url).hostname.replace('www.','')}catch{return url}}
+
+// ════ SCROLL REVEAL + COUNTER ════
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');e.target.querySelectorAll('[data-target]').forEach(n=>countUp(n));if(e.target.dataset?.target)countUp(e.target);}}),{threshold:.12});
+document.querySelectorAll('.reveal,[data-target]').forEach(el=>obs.observe(el));
+function countUp(el){const t=+el.dataset.target;if(!t)return;const st=performance.now(),dur=2000;const go=ts=>{const p=Math.min((ts-st)/dur,1),e=1-Math.pow(1-p,4);el.textContent=Math.floor(e*t).toLocaleString();if(p<1)requestAnimationFrame(go);else el.textContent=t.toLocaleString();};requestAnimationFrame(go);}
+document.getElementById('ticker').appendChild(document.getElementById('ticker').cloneNode(true));
+
+// ════ DEMO CONNECT ════
+function connectDemo(){
+  document.getElementById('landing').style.display='none';
+  document.getElementById('dashboard').classList.add('on');
+  document.getElementById('bnav').classList.add('on');
+  document.getElementById('navR').innerHTML=`<span style="font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted)">Demo...Mode</span><button class="btn btn-gh btn-sm" onclick="goHome()">Exit Demo</button>`;
+  renderFeed();renderLb();renderMessages();
+  toast('Welcome to ProofLayer! 🎉 This is a demo — explore freely.');
+}
+
+// ════ FEED ════
+function renderFeed(){
+  const el=document.getElementById('feedContent');
+  const myPosts=S.contribs.map(c=>{
+    const t=TM[c.type]||{emoji:'📝',label:c.type,color:'#fff'};
+    const d=getDomain(c.link||'https://example.com');
+    return`<div class="post" id="post-${c.id}">
+      <div class="post-top"><div class="av" style="background:#e040fb;width:38px;height:38px;font-size:.8rem;flex-shrink:0">YO</div><div style="flex:1"><div class="post-uname">You (Demo User)</div><div class="post-time">just now</div></div><span class="post-tag" style="color:${t.color};border-color:${t.color}30;background:${t.color}10">${t.emoji} ${t.label}</span></div>
+      <div class="post-body"><div class="post-title-t">${c.title}</div>${c.desc?`<div class="post-desc">${c.desc}</div>`:''}<div class="post-preview" onclick="toast('Opening proof link...')"><span class="prev-icon">🔗</span><div><div class="prev-domain">${d}</div><div class="prev-label">Tap to view proof ↗</div></div><span class="prev-arrow">↗</span></div></div>
+      <div class="post-pts">+${c.pts} pts <span class="vbadge">✅ Verified</span></div>
+      <div class="post-acts">
+        <button class="pa liked"><span>🩷</span> <span>1</span></button>
+        <button class="pa" onclick="toggleCW('my-${c.id}')"><span>💬</span> 0</button>
+        <button class="pa" onclick="toast('Profile link copied!')"><span>🔗</span> Share</button>
+        <button class="pa btn-red" onclick="deleteMyContrib('${c.id}')"><span>🗑️</span></button>
+      </div>
+      <div class="cw" id="cw-my-${c.id}"><div id="cl-my-${c.id}"></div><div class="c-inp"><input type="text" placeholder="Write a comment..." id="ci-my-${c.id}" onkeydown="if(event.key==='Enter')addCmt('my-${c.id}','You')"/><button class="btn btn-pk btn-xs" onclick="addCmt('my-${c.id}','You')">Post</button></div></div>
+    </div>`;
+  }).join('');
+  const demoFeed=DEMO_FEED.map(c=>{
+    const t=TM[c.type]||{emoji:'📝',label:c.type,color:'#fff'};
+    const likeCount={f1:34,f2:61,f3:128,f4:19,f5:87}[c.id]||0;
+    return`<div class="post" id="post-${c.id}">
+      <div class="post-top"><div class="av" style="background:${c.color};width:38px;height:38px;font-size:.8rem;flex-shrink:0">${c.username.slice(0,2).toUpperCase()}</div><div style="flex:1"><div class="post-uname" onclick="showDemoProfile('${c.username}')">${c.username}</div><div class="post-time">${c.time}</div></div><span class="post-tag" style="color:${t.color};border-color:${t.color}30;background:${t.color}10">${t.emoji} ${t.label}</span></div>
+      <div class="post-body"><div class="post-title-t">${c.title}</div>${c.desc?`<div class="post-desc">${c.desc}</div>`:''}<div class="post-preview" onclick="toast('Opening: ${c.domain}')"><span class="prev-icon">${c.type==='code'?'🐙':c.type==='design'?'🎨':c.type==='thread'?'🐦':c.type==='dao'?'🏛️':'🔗'}</span><div><div class="prev-domain">${c.domain}</div><div class="prev-label">Tap to view proof ↗</div></div><span class="prev-arrow">↗</span></div></div>
+      <div class="post-pts">+${c.pts} pts <span class="vbadge">✅ Verified</span></div>
+      <div class="post-acts">
+        <button class="pa" id="lbtn-${c.id}" onclick="toggleLike('${c.id}',${likeCount},this)"><span>🤍</span> <span id="lc-${c.id}">${likeCount}</span></button>
+        <button class="pa" onclick="toggleCW('${c.id}')"><span>💬</span> <span>${c.comments.length}</span></button>
+        <button class="pa" onclick="toast('Profile link copied!')"><span>🔗</span> Share</button>
+      </div>
+      <div class="cw" id="cw-${c.id}">
+        <div id="cl-${c.id}">${c.comments.map(cm=>`<div class="cmt"><div class="c-av" style="background:#6a1b9a">${cm.slice(0,1)}</div><div class="c-bd"><div class="c-nm">Community</div><div class="c-tx">${cm}</div></div></div>`).join('')}</div>
+        <div class="c-inp"><input type="text" placeholder="Write a comment..." id="ci-${c.id}" onkeydown="if(event.key==='Enter')addCmt('${c.id}','You')"/><button class="btn btn-pk btn-xs" onclick="addCmt('${c.id}','You')">Post</button></div>
+      </div>
+    </div>`;
+  }).join('');
+  el.innerHTML=myPosts+demoFeed;
+}
+
+function toggleLike(id,base,btn){
+  const liked=btn.classList.toggle('liked');
+  btn.querySelector('span').textContent=liked?'🩷':'🤍';
+  document.getElementById('lc-'+id).textContent=liked?base+1:base;
+  if(liked)toast('Liked! ❤️');
+}
+function toggleCW(id){document.getElementById('cw-'+id)?.classList.toggle('on');}
+function addCmt(id,name){
+  const inp=document.getElementById('ci-'+id);const txt=inp?.value?.trim();if(!txt)return;
+  const cl=document.getElementById('cl-'+id);
+  cl.innerHTML+=`<div class="cmt"><div class="c-av" style="background:#e040fb">YO</div><div class="c-bd"><div class="c-nm">${name}</div><div class="c-tx">${txt}</div></div></div>`;
+  inp.value='';toast('Comment posted! 💬');
+}
+function deleteMyContrib(id){
+  const c=S.contribs.find(x=>x.id===id);if(!c)return;
+  S.contribs=S.contribs.filter(x=>x.id!==id);
+  S.score=Math.max(0,S.score-c.pts);
+  S.breakdown[c.type]=Math.max(0,(S.breakdown[c.type]||0)-1);
+  document.getElementById('post-'+id)?.remove();
+  updateMyProfile();toast('Contribution deleted. Score updated.');
+}
+
+// ════ LEADERBOARD ════
+function renderLb(){
+  const el=document.getElementById('lbContent');
+  const filtered=S.lbFilter==='all'?DEMO_LB:DEMO_LB.filter(u=>u.type===S.lbFilter);
+  const myEntry=S.score>0?`<div class="lb-r" style="background:rgba(224,64,251,0.06);border-top:2px solid var(--pk)">
+    <div class="lb-rn" style="font-size:1rem;color:var(--pk)">YOU</div>
+    <div class="lb-ui"><div class="av" style="background:#e040fb">YO</div><div><div class="lb-nm">You (Demo User)</div><div class="lb-wl">Demo...Mode</div></div></div>
+    <div class="lb-sc">${S.score}</div>
+    <div class="lb-bd">${S.badges.map(b=>`<span class="chip">${b.name}</span>`).join('')}</div>
+  </div>`:'';
+  el.innerHTML=filtered.map((u,i)=>{
+    const rc=u.rank===1?'g':u.rank===2?'s':u.rank===3?'b':'';
+    return`<div class="lb-r" onclick="showDemoProfile('${u.name}')"><div class="lb-rn ${rc}">${String(u.rank).padStart(2,'0')}</div><div class="lb-ui"><div class="av" style="background:${u.color}">${u.name.slice(0,2).toUpperCase()}</div><div><div class="lb-nm">${u.name}</div><div class="lb-wl">${u.wallet}</div></div></div><div class="lb-sc">${u.reputationScore||u.score}</div><div class="lb-bd">${u.badges.map(b=>`<span class="chip">${b}</span>`).join('')}</div></div>`;
+  }).join('')+myEntry;
+}
+function setLbF(f,btn){S.lbFilter=f;document.querySelectorAll('.lf').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderLb();}
+
+// ════ SUBMIT ════
+function demoSubmit(){
+  const title=document.getElementById('fTitle').value.trim();
+  const type=document.getElementById('fType').value;
+  const link=document.getElementById('fLink').value.trim();
+  const desc=document.getElementById('fDesc').value.trim();
+  if(!title){toast('Please enter a title');return;}
+  if(!link||!link.startsWith('http')){toast('Please enter a valid proof link starting with https://');return;}
+  const t=TM[type];const id='my'+Date.now();
+  const contrib={id,title,type,link,desc,pts:t.pts};
+  S.contribs.unshift(contrib);
+  S.score+=t.pts;
+  S.breakdown[type]=(S.breakdown[type]||0)+1;
+  // Check badges
+  const ctx={...S.breakdown,_total:S.contribs.length,_score:S.score};
+  BADGE_DEFS.forEach(b=>{if(!S.badges.find(x=>x.id===b.id)&&b.check(ctx)){S.badges.push({id:b.id,name:b.name,emoji:b.emoji,desc:b.desc});toast('🏅 New badge: '+b.name);}});
+  document.getElementById('fTitle').value='';document.getElementById('fLink').value='';document.getElementById('fDesc').value='';
+  updateMyProfile();renderFeed();renderLb();
+  toast('✅ +'+t.pts+' pts earned! Now live on the feed.');
+  showPage('feed');
+}
+
+// ════ MY PROFILE ════
+function updateMyProfile(){
+  document.getElementById('myScore').textContent=S.score;
+  document.getElementById('myContribs').textContent=S.contribs.length;
+  document.getElementById('myBadgeCount').textContent=S.badges.length;
+  const ct=document.getElementById('myContribTab');
+  ct.innerHTML=S.contribs.length?S.contribs.map(c=>{
+    const t=TM[c.type]||{emoji:'📝',label:c.type,color:'#fff'};const d=getDomain(c.link||'');
+    return`<div class="post" style="margin-bottom:.75rem">
+      <div class="post-top"><div class="av" style="background:#e040fb;width:38px;height:38px;font-size:.8rem;flex-shrink:0">YO</div><div style="flex:1"><div style="font-weight:700;font-size:.85rem;color:#fff">You (Demo User)</div><div style="font-size:.67rem;color:var(--muted)">just now</div></div><span class="post-tag" style="color:${t.color};border-color:${t.color}30;background:${t.color}10">${t.emoji} ${t.label}</span></div>
+      <div class="post-body"><div class="post-title-t">${c.title}</div><div class="post-preview" onclick="toast('Opening proof...')"><span class="prev-icon">🔗</span><div><div class="prev-domain">${d}</div><div class="prev-label">Tap to view proof ↗</div></div><span class="prev-arrow">↗</span></div></div>
+      <div class="post-pts">+${c.pts} pts</div>
+      <div class="post-acts"><button class="pa btn-red" onclick="deleteMyContrib('${c.id}')"><span>🗑️</span> Delete</button></div>
+    </div>`;
+  }).join(''):'<div style="text-align:center;padding:2rem;color:var(--muted)">No contributions yet — go submit!</div>';
+  const bg=document.getElementById('myBadgesGrid');
+  bg.innerHTML=S.badges.length?S.badges.map(b=>`<div class="b-card"><span class="b-em">${b.emoji}</span><div class="b-nm">${b.name}</div><div class="b-desc">${b.desc}</div></div>`).join(''):'<div style="text-align:center;padding:2rem;color:var(--muted);grid-column:1/-1">No badges yet. Start contributing!</div>';
+}
+function showPTab(tab,el){document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('on'));el.classList.add('on');document.getElementById('myContribTab').style.display=tab==='c'?'block':'none';document.getElementById('myBadgeTab').style.display=tab==='b'?'block':'none';}
+
+// ════ DEMO PROFILE MODAL ════
+function showDemoProfile(name){
+  const key=name.toLowerCase().replace('alphabuilder','alpha').replace('designqueen','design').replace('soldev','sol').replace('contentking','content').replace('daomaster','dao');
+  const p=DEMO_PROFILES[key];if(!p)return;
+  document.getElementById('pmTitle').textContent=p.name;
+  document.getElementById('pmBody').innerHTML=`
+    <div style="background:linear-gradient(135deg,var(--bg3),var(--bg2));padding:1.5rem;margin:-1.5rem -1.5rem 1.5rem;border-radius:8px 8px 0 0;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(224,64,251,0.2),transparent 70%)"></div>
+      <div class="av" style="background:${DEMO_COLORS[Object.keys(DEMO_PROFILES).indexOf(key)%DEMO_COLORS.length]};width:58px;height:58px;font-size:1.3rem;margin-bottom:.75rem;border-radius:6px">${p.name.slice(0,2).toUpperCase()}</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:#fff">${p.name}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.67rem;color:var(--muted)">${p.wallet}</div>
+      <div style="font-size:.82rem;color:var(--muted);margin-top:.4rem">${p.bio}</div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem">
+        ${p.x?`<span class="handle">𝕏 ${p.x}</span>`:''}${p.tg?`<span class="handle">✈️ ${p.tg}</span>`:''}${p.gh?`<span class="handle">🐙 ${p.gh}</span>`:''}
+      </div>
+      <div style="display:flex;gap:2rem;margin-top:1rem">
+        <div><div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;background:linear-gradient(135deg,var(--pk),var(--pk3));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${p.score}</div><div style="font-size:.62rem;color:var(--muted);text-transform:uppercase">Score</div></div>
+        <div><div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;background:linear-gradient(135deg,var(--pk),var(--pk3));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${p.contribs.length}</div><div style="font-size:.62rem;color:var(--muted);text-transform:uppercase">Contributions</div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:1rem">${p.badges.map(b=>`<span class="chip">${b}</span>`).join('')}</div>
+    <div style="display:flex;gap:.5rem;margin-bottom:1.25rem">
+      <button class="btn btn-pk btn-sm" onclick="document.getElementById('profileModal').classList.remove('on');openDemoChat('${p.name}')">💬 Message</button>
+      <button class="btn btn-gh btn-sm" onclick="toast('Profile link copied!')">🔗 Share Profile</button>
+    </div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:.95rem;color:#fff;letter-spacing:.05em;margin-bottom:.75rem">Recent Contributions</div>
+    ${p.contribs.map(c=>`<div style="padding:.6rem 0;border-bottom:1px solid var(--border);font-size:.83rem;color:var(--muted)">📎 ${c}</div>`).join('')}`;
+  document.getElementById('profileModal').classList.add('on');
+}
+function showProfile(key){showDemoProfile(key);}
+
+// ════ MESSAGES ════
+function renderMessages(){
+  const el=document.getElementById('msgList');
+  el.innerHTML=DEMO_MESSAGES.map(m=>`<div class="msg-item" onclick="openDemoChat('${m.from}')">
+    <div class="av" style="background:${m.color};width:40px;height:40px">${m.from.slice(0,2).toUpperCase()}</div>
+    <div style="flex:1;min-width:0"><div class="msg-nm">${m.from}</div><div class="msg-prev">${m.msgs[0]}</div></div>
+    <div style="width:8px;height:8px;background:var(--pk);border-radius:50%;flex-shrink:0"></div>
+  </div>`).join('');
+}
+function openDemoChat(name){
+  const dm=DEMO_MESSAGES.find(m=>m.from===name)||{from:name,color:'#9c27b0',msgs:['Hey! Found you on ProofLayer 👋']};
+  S.chatWith=name;
+  document.getElementById('chatAv').style.background=dm.color;
+  document.getElementById('chatAv').textContent=name.slice(0,2).toUpperCase();
+  document.getElementById('chatName').textContent=name;
+  if(!S.chatMsgs[name]){S.chatMsgs[name]=dm.msgs.map(t=>({from:name,text:t,time:'just now'}));}
+  renderChatMsgs(name);
+  document.getElementById('chatWin').classList.add('on');
+  document.getElementById('chatInput').focus();
+}
+function closeChat(){document.getElementById('chatWin').classList.remove('on');}
+function renderChatMsgs(name){
+  const msgs=S.chatMsgs[name]||[];
+  const el=document.getElementById('chatMsgs');
+  el.innerHTML=msgs.map(m=>`<div class="bubble ${m.from==='you'?'b-out':'b-in'}">${m.text}<div class="b-time">${m.time}</div></div>`).join('');
+  el.scrollTop=el.scrollHeight;
+}
+function sendDemoMsg(){
+  const inp=document.getElementById('chatInput');const txt=inp.value.trim();if(!txt||!S.chatWith)return;
+  if(!S.chatMsgs[S.chatWith])S.chatMsgs[S.chatWith]=[];
+  S.chatMsgs[S.chatWith].push({from:'you',text:txt,time:'just now'});
+  inp.value='';renderChatMsgs(S.chatWith);
+  // Auto reply after 1.5s
+  setTimeout(()=>{
+    const replies=['Sounds great! Let\'s connect 🚀','Love the idea — DM me on X','ProofLayer is going to be massive 🔥','Let\'s build together!'];
+    S.chatMsgs[S.chatWith].push({from:S.chatWith,text:replies[Math.floor(Math.random()*replies.length)],time:'just now'});
+    renderChatMsgs(S.chatWith);
+  },1500);
+}
+
+// ════ PAGE NAV ════
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('on'));
+  document.querySelectorAll('.bni').forEach(el=>el.classList.remove('on'));
+  document.getElementById('page-'+p)?.classList.add('on');
+  document.getElementById('bn-'+p)?.classList.add('on');
+  if(p==='me')updateMyProfile();
+  if(p==='lb')renderLb();
+  if(p==='messages')renderMessages();
+  if(p==='feed')renderFeed();
+}
+</script>
+</body>
+</html>
